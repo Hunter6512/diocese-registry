@@ -1,0 +1,67 @@
+/* ═══════════════════════════════════════════════════════════
+   Diocesan Registry — auth.css  (login.html, register.html)
+   ═══════════════════════════════════════════════════════════ */
+
+.auth {
+  min-height: 100vh;
+  display: grid; grid-template-rows: auto 1fr auto;
+  background:
+    linear-gradient(180deg, rgba(30,34,53,.55) 0%, rgba(30,34,53,.35) 40%, rgba(30,34,53,.8) 100%),
+    url('../assets/login-bg.jpg') 72% 35% / cover no-repeat fixed var(--ink);
+  color: #fff;
+}
+
+.auth__top { display: flex; align-items: center; justify-content: space-between; padding-block: 20px; }
+.auth__top .brand__name { color: #fff; }
+.auth__top a.back { color: rgba(255,255,255,.85); font-weight: 500; }
+.auth__top a.back:hover { color: #fff; }
+
+.auth__main { display: grid; place-items: center; padding: 24px 16px 48px; }
+
+/* The card carries the same round arch as the landing page */
+.auth-card {
+  --card-w: 440px;
+  position: relative;
+  width: min(var(--card-w), 100%);
+  padding: 112px 40px 36px;
+  border-radius: 50% 50% var(--r-md) var(--r-md) / calc(var(--card-w) / 2) calc(var(--card-w) / 2) var(--r-md) var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 30px 60px -20px rgba(15, 17, 30, .55);
+}
+.auth-card::before {
+  content: '';
+  position: absolute; inset: 12px 12px auto 12px; height: calc(var(--card-w) / 2);
+  border: 1px solid rgba(217, 164, 65, .7); border-bottom: 0;
+  border-radius: 50% 50% 0 0 / calc(var(--card-w) / 2 - 12px) calc(var(--card-w) / 2 - 12px) 0 0;
+  pointer-events: none;
+}
+.auth-card::after {
+  content: '';
+  position: absolute; top: 6px; left: 50%;
+  width: 14px; height: 14px; transform: translateX(-50%) rotate(45deg);
+  background: var(--lamp);
+}
+.auth-card__head { text-align: center; margin-bottom: 28px; }
+.auth-card__head h1 { font-size: var(--t-3xl); margin-bottom: 6px; }
+.auth-card__head p { color: var(--ink-2); margin-inline: auto; }
+
+.auth-card .btn--block { margin-top: 6px; }
+.auth-card__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 20px; font-size: var(--t-sm); }
+.auth-card__foot {
+  margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line);
+  text-align: center; font-size: var(--t-sm); color: var(--ink-2);
+}
+
+/* registration submitted */
+.auth-done { text-align: center; }
+.auth-done h2 { font-size: var(--t-2xl); margin-bottom: 10px; }
+.auth-done p { color: var(--ink-2); margin: 0 auto 24px; }
+
+.auth__legal { max-width: none; padding-block: 16px; text-align: center; font-size: var(--t-xs); color: rgba(255,255,255,.7); }
+
+@media (max-width: 520px) {
+  .auth-card { --card-w: 100vw; padding: 96px 22px 28px; border-radius: 50% 50% var(--r-md) var(--r-md) / 160px 160px var(--r-md) var(--r-md); }
+  .auth-card::before { height: 160px; border-radius: 50% 50% 0 0 / 148px 148px 0 0; }
+  .auth { background-attachment: scroll; }
+}

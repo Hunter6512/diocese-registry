@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · Diocesan Registry</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth">
+
+<div id="loader" class="hidden" role="status">
+  <div class="spinner"></div>
+  <span>Logging in…</span>
+</div>
+
+<header class="auth__top wrap">
+  <a class="brand" href="index.html">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M7 27V17a9 9 0 0 1 18 0v10" stroke-width="2.2"/><path d="M16 4v5M13.5 6h5" stroke-width="1.8"/><path d="M5 27h22" stroke-width="2.2"/></g></svg>
+    <span class="brand__name">Diocesan Registry</span>
+  </a>
+  <a class="back" href="index.html">View the dioceses</a>
+</header>
+
+<main class="auth__main">
+  <div class="auth-card">
+    <div class="auth-card__head">
+      <h1>Welcome back</h1>
+      <p>Log in to keep your diocese’s list up to date.</p>
+    </div>
+
+    <form onsubmit="event.preventDefault(); login();" novalidate>
+      <div class="field">
+        <label for="u">Username</label>
+        <input class="input" type="text" id="u" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      </div>
+
+      <div class="field">
+        <label for="p">Password</label>
+        <div class="input-group">
+          <input class="input" type="password" id="p" autocomplete="current-password" required>
+          <button class="input-group__btn" type="button" id="toggle-pw-btn" onclick="togglePw('p', this)" aria-controls="p">Show</button>
+        </div>
+      </div>
+
+      <div class="auth-card__row">
+        <label class="check"><input type="checkbox" id="rememberMe"> Remember my username</label>
+      </div>
+
+      <button class="btn btn--primary btn--block" type="submit" id="loginBtn">Log in</button>
+      <div id="msg" class="notice" role="alert"></div>
+    </form>
+
+    <div class="auth-card__foot">
+      Looking after a diocese? <a href="register.html">Request an account</a><br>
+      Forgot your password? Ask an administrator to reset it.
+    </div>
+  </div>
+</main>
+
+<p class="auth__legal">A Roblox community portal, not affiliated with the Holy See.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages/login.js"></script>
+</body>
+</html>

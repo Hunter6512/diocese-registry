@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dioceses · Diocesan Registry</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M7 27V17a9 9 0 0 1 18 0v10" stroke-width="2.2"/><path d="M16 4v5M13.5 6h5" stroke-width="1.8"/><path d="M5 27h22" stroke-width="2.2"/></g></svg>
+      <span class="brand__name">Diocesan Registry</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Main">
+      <a href="index.html" aria-current="page">Dioceses</a>
+    </nav>
+    <a class="btn btn--on-dark" href="login.html">Manager log in</a>
+  </div>
+</header>
+
+<main class="page wrap">
+  <div class="page-head">
+    <div>
+      <h1>Dioceses</h1>
+      <p id="totals">Every diocese in the community and the people who serve in it.</p>
+    </div>
+  </div>
+  <div class="filters">
+    <div class="field"><label for="q">Search</label><input class="input" type="search" id="q" placeholder="Diocese or country"></div>
+    <div class="field"><label for="f-continent">Continent</label><select class="input" id="f-continent"><option value="">All continents</option></select></div>
+  </div>
+  <div id="msg" class="notice" role="status"></div>
+  <div id="list"><p class="muted">Loading dioceses…</p></div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="brand__name">Diocesan Registry</span>
+    <span>A Roblox community portal, not affiliated with the Holy See.</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages/index.js"></script>
+</body>
+</html>

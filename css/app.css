@@ -1,0 +1,76 @@
+/* ═══════════════════════════════════════════════════════════
+   Diocesan Registry — app.css  (every page except login / register)
+   ═══════════════════════════════════════════════════════════ */
+
+.topbar { background: var(--ink); color: #fff; border-bottom: 2px solid var(--lamp); }
+.topbar .wrap { display: flex; align-items: center; gap: 24px; min-height: 64px; }
+.topbar .brand__name { color: #fff; }
+.topbar__nav { display: flex; gap: 4px; margin-right: auto; }
+.topbar__nav a { padding: 8px 12px; color: rgba(255,255,255,.75); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.topbar__nav a:hover { color: #fff; }
+.topbar__nav a[aria-current="page"] { color: #fff; box-shadow: inset 0 -2px 0 var(--lamp); }
+.topbar__user { font-weight: 700; }
+.topbar .btn--on-dark { min-height: 34px; padding: 0 14px; font-size: var(--t-sm); }
+
+.page { padding-block: 40px 64px; min-height: 70vh; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 28px; }
+.page-head h1 { font-size: var(--t-3xl); margin-bottom: 4px; }
+.page-head p { color: var(--ink-2); }
+.page-head .picker { margin: 0; width: min(360px, 100%); }
+.notice { margin-bottom: 16px; }
+.notice--lines { white-space: pre-line; }
+
+.filters { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 20px; }
+.filters .field { margin: 0; flex: 1 1 220px; max-width: 360px; }
+.list-note { margin-block: 12px; font-size: var(--t-sm); }
+
+/* ─── Directory: grouped by continent, then a plain list ─── */
+.continent { margin-top: 36px; }
+.continent h2 { font-size: var(--t-xl); margin-bottom: 10px; }
+.dioceses { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
+.dioceses a {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 90px 110px; gap: 4px 16px; align-items: baseline;
+  padding: 14px 8px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none;
+}
+.dioceses a:hover { background: var(--vespers-tint); }
+.dioceses strong { font-size: var(--t-lg); font-weight: 500; }
+.dioceses span { color: var(--ink-2); font-size: var(--t-sm); }
+
+/* ─── Form beside list ─── */
+.split { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 32px; align-items: start; }
+.split > * { min-width: 0; }
+.split__side { display: grid; gap: 16px; }
+.bulk summary { font-weight: 700; cursor: pointer; }
+.bulk form { margin-top: 16px; }
+.bulk p { margin-bottom: 16px; font-size: var(--t-sm); }
+.btn--block + .btn--block { margin-top: 8px; }
+.records .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ─── Admin ─── */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.tabs button { padding: 12px 16px; border: 0; background: none; font-weight: 700; color: var(--ink-2); }
+.tabs button[aria-selected="true"] { color: var(--vespers); box-shadow: inset 0 -2px 0 var(--vespers); }
+.tabs .count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--vespers); color: #fff; font-size: var(--t-xs); line-height: 20px; }
+.assigned { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.assigned button { border: 0; background: none; padding: 0 0 0 6px; color: var(--st-rejected); font-weight: 700; }
+
+@media (max-width: 960px) { .split { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .topbar .wrap { flex-wrap: wrap; gap: 8px 16px; padding-block: 10px; }
+  .topbar .brand { margin-right: auto; }
+  .topbar__nav { order: 3; width: 100%; margin: 0 -12px; overflow-x: auto; }
+  .dioceses a { grid-template-columns: 1fr 1fr; }
+  .dioceses strong, .dioceses .country { grid-column: 1 / -1; }
+}
+
+@page { size: A4; margin: 16mm; }
+@media print {
+  body { background: none; }
+  .topbar, .btn, .notice { display: none; }
+  .page { width: auto; padding: 0; min-height: 0; }
+  .table-wrap { overflow: visible; border: 0; border-radius: 0; }
+  .records td { padding-block: 7px; }
+  .records tr { break-inside: avoid; }
+  .site-footer { padding-block: 10px; border: 0; }
+  .site-footer .wrap { width: auto; }
+}
