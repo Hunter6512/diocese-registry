@@ -29,7 +29,7 @@
 .continent h2 { font-size: var(--t-xl); margin-bottom: 10px; }
 .dioceses { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
 .dioceses a {
-  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 90px 110px; gap: 4px 16px; align-items: baseline;
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 130px 140px; gap: 4px 16px; align-items: baseline;
   padding: 14px 8px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none;
 }
 .dioceses a:hover { background: var(--vespers-tint); }
@@ -58,7 +58,8 @@
 @media (max-width: 720px) {
   .topbar .wrap { flex-wrap: wrap; gap: 8px 16px; padding-block: 10px; }
   .topbar .brand { margin-right: auto; }
-  .topbar__nav { order: 3; width: 100%; margin: 0 -12px; overflow-x: auto; }
+  .topbar__nav { order: 3; flex: 1 1 55%; margin: 0 0 0 -12px; }
+  .topbar .btn--on-dark { order: 4; }
   .dioceses a { grid-template-columns: 1fr 1fr; }
   .dioceses strong, .dioceses .country { grid-column: 1 / -1; }
 }

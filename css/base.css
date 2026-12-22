@@ -308,6 +308,17 @@ textarea.input--sm { min-height: 34px; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
 .site-footer .brand__name { font-size: var(--t-md); }
 
+/* ─── Languages ─── */
+/* Marcellus has no Thai or Vietnamese letters, so those languages bring their own heading face */
+:root:lang(th) { --font-display: 'Marcellus', 'Noto Serif Thai', serif; --font-body: 'Alegreya Sans', 'Noto Sans Thai', sans-serif; }
+:root:lang(vi) { --font-display: 'Alegreya', Georgia, serif; }
+:root:lang(th) :is(h1, h2, h3) { line-height: 1.4; }
+.lang {
+  min-height: 34px; padding: 0 8px; border: 1px solid rgba(255,255,255,.55); border-radius: var(--r-sm);
+  background: var(--ink); color: #fff; font-size: var(--t-sm);
+}
+.auth__top .lang { margin-left: auto; margin-right: 16px; }
+
 /* ─── Motion preferences ─── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

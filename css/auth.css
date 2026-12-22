@@ -65,3 +65,6 @@
   .auth-card::before { height: 160px; border-radius: 50% 50% 0 0 / 148px 148px 0 0; }
   .auth { background-attachment: scroll; }
 }
+
+/* the language menu makes the top row wider: let it wrap on phones */
+@media (max-width: 520px) { .auth__top { flex-wrap: wrap; gap: 8px 0; } .auth__top .brand { width: 100%; } .auth__top .lang { margin: 0; } }

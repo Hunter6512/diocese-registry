@@ -2,12 +2,12 @@
 const STORAGE_KEY = 'diocese_registry_remember';
 
 function showMsg(text) {
-  setNotice('msg', text, 'error');
+  setNotice('msg', t(text), 'error');
 }
 function setLoginDisabled(disabled) {
   const btn = document.getElementById('loginBtn');
   btn.disabled = disabled;
-  btn.textContent = disabled ? 'Logging in…' : 'Log in';
+  btn.textContent = t(disabled ? 'Logging in…' : 'Log in');
 }
 
 function goToDashboard(profile) {
@@ -39,7 +39,7 @@ async function login() {
       if (profile && profile.status === 'rejected') {
         showMsg('Your account request was declined. Contact an administrator if you think this is a mistake.');
       } else {
-        setNotice('msg', 'Your account is waiting for an administrator to approve it. Try again later.', 'info');
+        setNotice('msg', t('Your account is waiting for an administrator to approve it. Try again later.'), 'info');
       }
       return;
     }

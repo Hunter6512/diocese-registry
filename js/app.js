@@ -1,4 +1,4 @@
-/* Diocesan Registry — ตัวช่วยที่ใช้ร่วมกันทุกหน้า (โหลดหลัง supabase-js และ config.js) */
+/* Diocesan Registry — ตัวช่วยที่ใช้ร่วมกันทุกหน้า (โหลดหลัง i18n.js, supabase-js และ config.js) */
 const sb = SUPABASE_URL && SUPABASE_ANON_KEY ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;   // กติกาเดียวกับ Roblox และ check ใน schema.sql
@@ -29,15 +29,15 @@ function errorText(e) {
   const code = e && e.code;
   if (code === 'NO_CONFIG') return e.message;
   if (code === 'PGRST205' || code === 'PGRST202' || code === '42P01')
-    return 'The database is not set up yet. The site owner must run supabase/schema.sql in the Supabase SQL Editor.';
-  if (code === '42501') return 'You do not have permission to do this.';
-  if (code === '23505') return 'That name is already on the list.';
-  return (e && e.message) || 'The server could not be reached. Check your connection and try again.';
+    return t('The database is not set up yet. The site owner must run supabase/schema.sql in the Supabase SQL Editor.');
+  if (code === '42501') return t('You do not have permission to do this.');
+  if (code === '23505') return t('That name is already on the list.');
+  return (e && e.message) || t('The server could not be reached. Check your connection and try again.');
 }
 
 function requireConfig() {
   if (sb) return;
-  const e = new Error('This site is not connected to a database yet. The site owner must fill in js/config.js.');
+  const e = new Error(t('This site is not connected to a database yet. The site owner must fill in js/config.js.'));
   e.code = 'NO_CONFIG';
   throw e;
 }
@@ -80,6 +80,20 @@ function parseLines(text) {
 
 /** สามเณราลัยใช้ช่อง parish เก็บสังฆมณฑลต้นสังกัดของสามเณร */
 const parishLabel = d => d.kind === 'seminary' ? 'Home diocese' : 'Parish';
+
+/** ข้อความสรุปบรรทัดที่ผิดตอนวางหลายบรรทัด */
+function throwLineProblems(problems) {
+  if (!problems.length) return;
+  const lines = problems.slice(0, 10).map(p => t('Line {n}: {reason}', { n: p.line, reason: p.reason }));
+  if (problems.length > 10) lines.push(t('More lines with problems: {n}', { n: problems.length - 10 }));
+  throw new Error([t('Nothing was added. Fix these lines first:'), ...lines].join('\n'));
+}
+
+function bulkResult(added, total) {
+  const skipped = total - added;
+  return t('Added: {n}.', { n: added })
+    + (skipped ? ' ' + t('Skipped (already on the list or repeated): {n}.', { n: skipped }) : '');
+}
 
 const byName = (a, b) => a.name.localeCompare(b.name);
 const fetchDioceses = async () => (await fetchAll(() => sb.from('dioceses_public').select('*').order('id'))).sort(byName);
@@ -135,7 +149,7 @@ function toggleLoader(show) {
 function togglePw(id, btn) {
   const show = $(id).type === 'password';
   $(id).type = show ? 'text' : 'password';
-  btn.textContent = show ? 'Hide' : 'Show';
+  btn.textContent = t(show ? 'Hide' : 'Show');
 }
 
 function checkStrength(pwd) {
@@ -145,5 +159,5 @@ function checkStrength(pwd) {
   if (pwd.length >= 6 && /[A-Z]/.test(pwd) && /[0-9]/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)) level = 3;
   const labels = ['At least 6 characters.', 'Weak. A longer password is harder to guess.', 'Good.', 'Strong.'];
   $('strength-fill').dataset.level = level;
-  $('strength-text').textContent = labels[level];
+  $('strength-text').textContent = t(labels[level]);
 }

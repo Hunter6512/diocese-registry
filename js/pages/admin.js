@@ -5,23 +5,23 @@ let editingId = null;
 const STATUS = { pending: ['Pending', 'pending'], approved: ['Approved', 'approved'], rejected: ['Declined', 'rejected'] };
 
 function toDiocese(name, country, continent) {
-  const match = CONTINENTS.find(c => c.toLowerCase() === (continent || '').toLowerCase());
-  if (!name || !country) throw new Error('the name or country is missing');
-  if (!match) throw new Error(`the continent must be one of ${CONTINENTS.join(', ')}`);
-  return { name, country, continent: match };
+  const match = CONTINENTS.find(c => c === canonical(CONTINENTS, continent));
+  if (!name || !country) throw new Error(t('the name or country is missing'));
+  if (!match) throw new Error(t('the continent must be one of: {list}', { list: CONTINENTS.map(c => t(c)).join(', ') }));
+  return { name, country: canonicalCountry(country), continent: match };
 }
 
 function renderDioceses() {
   const q = $('q').value.trim().toLowerCase();
   const nameOf = new Map(profiles.map(p => [p.id, p.username]));
-  $('diocese-tbody').innerHTML = dioceses.filter(d => `${d.name} ${d.country} ${d.continent}`.toLowerCase().includes(q)).map(d => `
-    <tr><td><a href="manage.html?id=${d.id}">${esc(d.name)}</a></td><td>${esc(d.country)}</td>
+  $('diocese-tbody').innerHTML = dioceses.filter(d => `${d.name} ${d.country} ${countryName(d.country)}`.toLowerCase().includes(q)).map(d => `
+    <tr><td><a href="manage.html?id=${d.id}">${esc(d.name)}</a></td><td>${esc(countryName(d.country))}</td>
         <td>${d.clergy_count}</td><td>${d.laity_count}</td>
         <td>${esc(links.filter(l => l.diocese_id === d.id).map(l => nameOf.get(l.user_id)).join(', ') || '—')}</td>
         <td><div class="actions">
-          <button class="btn btn--ghost btn--sm" type="button" data-action="edit-diocese" data-id="${d.id}" aria-label="Edit ${esc(d.name)}">Edit</button>
-          <button class="btn btn--danger btn--sm" type="button" data-action="delete-diocese" data-id="${d.id}" aria-label="Delete ${esc(d.name)}">Delete</button>
-        </div></td></tr>`).join('') || emptyRow(6, dioceses.length ? 'No diocese matches your search.' : 'No dioceses yet. Add the first one with the form.');
+          <button class="btn btn--ghost btn--sm" type="button" data-action="edit-diocese" data-id="${d.id}" aria-label="${esc(t('Edit {name}', { name: d.name }))}">${esc(t('Edit'))}</button>
+          <button class="btn btn--danger btn--sm" type="button" data-action="delete-diocese" data-id="${d.id}" aria-label="${esc(t('Delete') + ' ' + d.name)}">${esc(t('Delete'))}</button>
+        </div></td></tr>`).join('') || emptyRow(6, t(dioceses.length ? 'No diocese matches your search.' : 'No dioceses yet. Add the first one with the form.'));
 }
 
 function renderManagers() {
@@ -31,15 +31,15 @@ function renderManagers() {
   $('manager-tbody').innerHTML = profiles.map(p => {
     const mine = new Set(links.filter(l => l.user_id === p.id).map(l => l.diocese_id));
     const [label, cls] = STATUS[p.status];
-    const looksAfter = p.role === 'admin' ? 'All dioceses (administrator)' : `
+    const looksAfter = p.role === 'admin' ? esc(t('All dioceses (administrator)')) : `
       <div class="assigned">${dioceses.filter(d => mine.has(d.id)).map(d => `<span class="tag">${esc(d.name)}<button type="button"
-        data-action="unassign" data-id="${d.id}" data-user="${p.id}" aria-label="Remove ${esc(d.name)} from ${esc(p.username)}">×</button></span>`).join('')}</div>
-      <select class="input input--sm" data-assign="${p.id}" aria-label="Add a diocese for ${esc(p.username)}">
-        <option value="">Add a diocese…</option>${dioceses.filter(d => !mine.has(d.id)).map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>`;
+        data-action="unassign" data-id="${d.id}" data-user="${p.id}" aria-label="${esc(t('Remove {diocese} from {user}', { diocese: d.name, user: p.username }))}">×</button></span>`).join('')}</div>
+      <select class="input input--sm" data-assign="${p.id}" aria-label="${esc(t('Add a diocese for {user}', { user: p.username }))}">
+        <option value="">${esc(t('Add a diocese…'))}</option>${dioceses.filter(d => !mine.has(d.id)).map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>`;
     const button = (status, text, style) => p.status === status || p.role === 'admin' ? '' :
-      `<button class="btn ${style} btn--sm" type="button" data-action="${status}" data-user="${p.id}">${text}</button>`;
+      `<button class="btn ${style} btn--sm" type="button" data-action="${status}" data-user="${p.id}">${esc(t(text))}</button>`;
     return `<tr><td><strong>${esc(p.username)}</strong></td><td>${esc(p.discord || '—')}</td><td>${esc(p.requested_diocese || '—')}</td>
-      <td><span class="status status--${cls}">${label}</span></td><td>${looksAfter}</td>
+      <td><span class="status status--${cls}">${esc(t(label))}</span></td><td>${looksAfter}</td>
       <td><div class="actions">${button('approved', 'Approve', 'btn--approve')}${button('rejected', p.status === 'approved' ? 'Remove access' : 'Decline', 'btn--danger')}</div></td></tr>`;
   }).join('');
 }
@@ -72,11 +72,11 @@ async function act(msgId, fn, okText) {
 function setEditing(d) {
   editingId = d ? d.id : null;
   $('d-name').value = d ? d.name : '';
-  $('d-country').value = d ? d.country : '';
+  $('d-country').value = d ? countryName(d.country) : '';
   if (d) $('d-continent').value = d.continent;
   $('d-kind').value = d ? d.kind : 'diocese';
-  $('form-title').textContent = d ? 'Edit diocese' : 'Add a diocese';
-  $('btn-save').textContent = d ? 'Save changes' : 'Add diocese';
+  $('form-title').textContent = t(d ? 'Edit diocese' : 'Add a diocese');
+  $('btn-save').textContent = t(d ? 'Save changes' : 'Add diocese');
   $('btn-cancel').hidden = !d;
   if (d) $('d-name').focus();
 }
@@ -94,7 +94,7 @@ const saveDiocese = e => submitting(e, 'form-msg', async () => {
   row.kind = $('d-kind').value;
   if (editingId) await run(sb.from('dioceses').update(row).eq('id', editingId));
   else await run(sb.from('dioceses').insert(row));
-  const text = `${row.name} was ${editingId ? 'saved' : 'added'}.`;
+  const text = t(editingId ? 'Saved: {name}' : 'Added: {name}', { name: row.name });
   setEditing(null);
   return text;
 });
@@ -104,15 +104,13 @@ const saveBulk = e => submitting(e, 'bulk-msg', async () => {
   const lines = parseLines($('b-text').value);
   for (const { line, cells } of lines) {
     try { rows.set((cells[0] || '').toLowerCase(), toDiocese(...cells)); }
-    catch (err) { problems.push(`Line ${line}: ${err.message}.`); }
+    catch (err) { problems.push({ line, reason: err.message }); }
   }
-  if (!lines.length) throw new Error('Paste at least one line.');
-  if (problems.length) throw new Error(`Nothing was added. Fix these lines first:\n${problems.slice(0, 10).join('\n')}`
-    + (problems.length > 10 ? `\n…and ${problems.length - 10} more.` : ''));
+  if (!lines.length) throw new Error(t('Paste at least one line.'));
+  throwLineProblems(problems);
   const added = await insertNew('dioceses', [...rows.values()], 'name_key');
   $('b-text').value = '';
-  const skipped = lines.length - added;
-  return `Added ${added}.` + (skipped ? ` Skipped ${skipped} already on the list or repeated.` : '');
+  return bulkResult(added, lines.length);
 });
 
 function onAction(e) {
@@ -124,24 +122,24 @@ function onAction(e) {
   if (action === 'edit-diocese') return setEditing(d);
   if (action === 'delete-diocese') {
     const n = d.clergy_count + d.laity_count;
-    if (!confirm(`Delete ${d.name}${n ? ` and the ${n} people on its list` : ''}? This cannot be undone.`)) return;
+    if (!confirm(t('Delete {name} and everyone on its list ({n})? This cannot be undone.', { name: d.name, n }))) return;
     if (editingId === d.id) setEditing(null);
-    return act('page-msg', () => run(sb.from('dioceses').delete().eq('id', d.id)).then(() => ''), `${d.name} was deleted.`);
+    return act('page-msg', () => run(sb.from('dioceses').delete().eq('id', d.id)).then(() => ''), t('Deleted: {name}', { name: d.name }));
   }
   if (action === 'unassign') {
     return act('page-msg', () => run(sb.from('diocese_managers').delete().eq('user_id', user).eq('diocese_id', d.id)).then(() => ''),
-      `${p.username} no longer looks after ${d.name}.`);
+      t('{user} no longer looks after {diocese}.', { user: p.username, diocese: d.name }));
   }
-  if (action === 'rejected' && !confirm(`${p.status === 'approved' ? 'Remove access for' : 'Decline'} ${p.username}?`)) return;
+  if (action === 'rejected' && !confirm(t(p.status === 'approved' ? 'Remove access for {user}?' : 'Decline {user}?', { user: p.username }))) return;
   act('page-msg', () => run(sb.from('profiles').update({ status: action }).eq('id', user)).then(() => ''),
-    `${p.username} was ${action === 'approved' ? 'approved' : 'declined'}.`);
+    t(action === 'approved' ? 'Approved: {user}' : 'Declined: {user}', { user: p.username }));
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     const me = await requireAuth({ admin: true });
     if (!me) return;
-    $('d-continent').innerHTML = CONTINENTS.map(c => `<option>${c}</option>`).join('');
+    $('d-continent').innerHTML = CONTINENTS.map(c => `<option value="${c}">${esc(t(c))}</option>`).join('');
     document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
       document.querySelectorAll('.tabs button').forEach(x => {
         x.setAttribute('aria-selected', String(x === b));
@@ -159,7 +157,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!user || !e.target.value) return;
       const id = Number(e.target.value);
       act('page-msg', () => run(sb.from('diocese_managers').insert({ user_id: user, diocese_id: id })).then(() => ''),
-        `${profiles.find(p => p.id === user).username} now looks after ${dioceses.find(d => d.id === id).name}.`);
+        t('{user} now looks after {diocese}.',
+          { user: profiles.find(p => p.id === user).username, diocese: dioceses.find(d => d.id === id).name }));
     });
     await load();
   } catch (e) {

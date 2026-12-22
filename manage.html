@@ -7,7 +7,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&family=Alegreya:wght@400;500&family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
@@ -49,8 +49,8 @@
           <div class="field"><label for="p-username">Roblox username</label>
             <input class="input" id="p-username" required maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label for="p-position">Position</label>
-            <input class="input" id="p-position" required maxlength="100" list="positions" value="Priest">
-            <datalist id="positions"><option>Cardinal</option><option>Archbishop</option><option>Bishop</option><option>Auxiliary Bishop</option><option>Monsignor</option><option>Vicar General</option><option>Priest</option><option>Deacon</option><option>Seminarian</option><option>Altar server</option><option>Member</option></datalist></div>
+            <input class="input" id="p-position" required maxlength="100" list="positions">
+            <datalist id="positions"></datalist></div>
           <div class="field"><label for="p-display">Name <span class="muted">(optional)</span></label>
             <input class="input" id="p-display" maxlength="100" autocomplete="off"></div>
           <div class="field"><label for="p-parish"><span id="parish-label">Parish</span> <span class="muted">(optional)</span></label>
@@ -63,7 +63,7 @@
       <details class="panel bulk">
         <summary>Add many people at once</summary>
         <form id="bulk-form">
-          <p class="muted">One person per line, or paste rows from a spreadsheet:<br>username, position, <span id="parish-bulk">parish</span>, name</p>
+          <p class="muted">One person per line, or paste rows from a spreadsheet:<br><span id="bulk-format"></span></p>
           <div class="field"><label for="b-category">Group for all lines</label>
             <select class="input" id="b-category"><option value="clergy">Clergy</option><option value="laity">Member</option></select></div>
           <div class="field"><label for="b-text">People</label>
@@ -97,6 +97,7 @@
   </div>
 </footer>
 
+<script src="js/i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>

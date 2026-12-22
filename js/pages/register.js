@@ -1,12 +1,12 @@
 /* register.html */
 
 function showMsg(text) {
-  setNotice('msg', text, 'error');
+  setNotice('msg', t(text), 'error');
 }
 function setFormDisabled(disabled) {
   const btn = document.getElementById('registerBtn');
   btn.disabled = disabled;
-  btn.textContent = disabled ? 'Sending…' : 'Send request';
+  btn.textContent = t(disabled ? 'Sending…' : 'Send request');
 }
 
 async function register(e) {
