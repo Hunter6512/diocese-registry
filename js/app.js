@@ -98,13 +98,38 @@ function bulkResult(added, total) {
 const byName = (a, b) => a.name.localeCompare(b.name);
 const fetchDioceses = async () => (await fetchAll(() => sb.from('dioceses_public').select('*').order('id'))).sort(byName);
 
-/* ลำดับสมณศักดิ์สำหรับเรียงรายชื่อ */
-const RANKS = ['pope', 'cardinal', 'patriarch', 'archbishop', 'bishop', 'monsignor', 'vicar', 'priest', 'deacon', 'seminarian'];
+/** สังฆมณฑล/สามเณราลัยที่คนนี้แก้ได้ (แอดมิน = ทุกแห่ง) */
+async function fetchMyPlaces(me) {
+  const list = await fetchDioceses();
+  if (me.role === 'admin') return list;
+  const mine = new Set((await run(sb.from('diocese_managers').select('diocese_id').eq('user_id', me.id))).map(m => m.diocese_id));
+  return list.filter(d => mine.has(d.id));
+}
+
+const noPlacesText = me => t(me.role === 'admin'
+  ? 'There are no dioceses yet. Add them in Administration first.'
+  : 'You are approved, but no diocese has been assigned to you yet. Ask an administrator.');
+
+const isRome = place => place.name.trim().toLowerCase() === 'diocese of rome';
+
+/** คืนแถวที่พร้อมบันทึก หรือ throw พร้อมเหตุผล */
+function toPerson(place, category, username, position, parish, displayName) {
+  if (!USERNAME_RE.test(username)) throw new Error(t('"{name}" is not a Roblox username (3–20 letters, numbers or underscore)', { name: username }));
+  position = canonicalPosition(position);
+  if (!position) throw new Error(t('the position is missing'));
+  if (/\bpope\b/i.test(position) && !isRome(place)) throw new Error(t('only the Diocese of Rome can list a Pope'));
+  if (position.length > 100 || (parish || '').length > 200 || (displayName || '').length > 100) throw new Error(t('the text is too long'));
+  return { diocese_id: place.id, category, roblox_username: username, position,
+           parish: parish || null, display_name: displayName || null };
+}
+
+/* เรียงตาม POSITIONS; ตำแหน่งที่พิมพ์เองเทียบจากคำที่อยู่ในชื่อ เช่น "Cardinal Secretary of State" → Cardinal */
+const BASE_RANKS = ['Pope', 'Cardinal', 'Patriarch', 'Archbishop', 'Bishop', 'Abbot', 'Monsignor', 'Priest', 'Deacon', 'Seminarian'];
 function rankOf(p) {
-  if (p.category !== 'clergy') return RANKS.length + 1;
+  const laity = p.category === 'laity' ? 1000 : 0;
   const words = p.position.toLowerCase().split(/[^a-z]+/);
-  const i = RANKS.findIndex(r => words.includes(r));
-  return i < 0 ? RANKS.length : i;
+  const known = POSITIONS.includes(p.position) ? p.position : BASE_RANKS.find(r => words.includes(r.toLowerCase()));
+  return laity + (known ? POSITIONS.indexOf(known) : 999);
 }
 const byRank = (a, b) => rankOf(a) - rankOf(b) || a.roblox_username.localeCompare(b.roblox_username);
 

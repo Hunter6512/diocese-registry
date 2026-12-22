@@ -1,6 +1,7 @@
 /* admin.html — จัดการสังฆมณฑลและผู้ดูแล (ทุกคำสั่งตรวจสิทธิ์ซ้ำด้วย RLS) */
 let dioceses = [], profiles = [], links = [];
 let editingId = null;
+let myId = null;
 
 const STATUS = { pending: ['Pending', 'pending'], approved: ['Approved', 'approved'], rejected: ['Declined', 'rejected'] };
 
@@ -38,9 +39,13 @@ function renderManagers() {
         <option value="">${esc(t('Add a diocese…'))}</option>${dioceses.filter(d => !mine.has(d.id)).map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>`;
     const button = (status, text, style) => p.status === status || p.role === 'admin' ? '' :
       `<button class="btn ${style} btn--sm" type="button" data-action="${status}" data-user="${p.id}">${esc(t(text))}</button>`;
+    // ถอดตัวเองไม่ได้ จะได้เหลือแอดมินอย่างน้อย 1 คนเสมอ
+    const adminButton = p.id === myId ? `<span class="muted">${esc(t('This is you'))}</span>`
+      : p.role === 'admin' ? `<button class="btn btn--danger btn--sm" type="button" data-action="demote" data-user="${p.id}">${esc(t('Remove as administrator'))}</button>`
+      : p.status === 'approved' ? `<button class="btn btn--ghost btn--sm" type="button" data-action="promote" data-user="${p.id}">${esc(t('Make administrator'))}</button>` : '';
     return `<tr><td><strong>${esc(p.username)}</strong></td><td>${esc(p.discord || '—')}</td><td>${esc(p.requested_diocese || '—')}</td>
       <td><span class="status status--${cls}">${esc(t(label))}</span></td><td>${looksAfter}</td>
-      <td><div class="actions">${button('approved', 'Approve', 'btn--approve')}${button('rejected', p.status === 'approved' ? 'Remove access' : 'Decline', 'btn--danger')}</div></td></tr>`;
+      <td><div class="actions">${button('approved', 'Approve', 'btn--approve')}${button('rejected', p.status === 'approved' ? 'Remove access' : 'Decline', 'btn--danger')}${adminButton}</div></td></tr>`;
   }).join('');
 }
 
@@ -67,6 +72,13 @@ async function act(msgId, fn, okText) {
     console.error(e);
     setNotice(msgId, errorText(e));
   }
+}
+
+/** แก้ profile — RLS ที่ไม่อนุญาตจะไม่ error แต่แก้ 0 แถว จึงต้องเช็กเอง */
+async function updateProfile(id, values) {
+  const rows = await run(sb.from('profiles').update(values).eq('id', id).select('id'));
+  if (!rows.length) throw new Error(t('You do not have permission to do this.'));
+  return '';
 }
 
 function setEditing(d) {
@@ -130,8 +142,16 @@ function onAction(e) {
     return act('page-msg', () => run(sb.from('diocese_managers').delete().eq('user_id', user).eq('diocese_id', d.id)).then(() => ''),
       t('{user} no longer looks after {diocese}.', { user: p.username, diocese: d.name }));
   }
+  if (action === 'promote') {
+    if (!confirm(t('Make {user} an administrator? They will be able to change every diocese, every list and other administrators.', { user: p.username }))) return;
+    return act('page-msg', () => updateProfile(user, { role: 'admin' }), t('{user} is now an administrator.', { user: p.username }));
+  }
+  if (action === 'demote') {
+    if (!confirm(t('Remove {user} as administrator? They will stay an approved manager.', { user: p.username }))) return;
+    return act('page-msg', () => updateProfile(user, { role: 'manager' }), t('{user} is no longer an administrator.', { user: p.username }));
+  }
   if (action === 'rejected' && !confirm(t(p.status === 'approved' ? 'Remove access for {user}?' : 'Decline {user}?', { user: p.username }))) return;
-  act('page-msg', () => run(sb.from('profiles').update({ status: action }).eq('id', user)).then(() => ''),
+  act('page-msg', () => updateProfile(user, { status: action }),
     t(action === 'approved' ? 'Approved: {user}' : 'Declined: {user}', { user: p.username }));
 }
 
@@ -139,6 +159,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     const me = await requireAuth({ admin: true });
     if (!me) return;
+    myId = me.id;
     $('d-continent').innerHTML = CONTINENTS.map(c => `<option value="${c}">${esc(t(c))}</option>`).join('');
     document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
       document.querySelectorAll('.tabs button').forEach(x => {

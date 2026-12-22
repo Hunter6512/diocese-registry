@@ -8,23 +8,28 @@ const GROUP_LABEL = { clergy: 'Clergy', laity: 'Member' };
 const currentDiocese = () => Number($('diocese').value);
 
 const currentPlace = () => places.find(d => d.id === currentDiocese());
-const defaultPosition = () => t($('p-category').value === 'laity' ? 'Member'
-  : currentPlace().kind === 'seminary' ? 'Seminarian' : 'Priest');
+const defaultPosition = () => $('p-category').value === 'laity' ? 'Member'
+  : currentPlace().kind === 'seminary' ? 'Seminarian' : 'Priest';
+const OTHER = '__other';
+
+/** เติมเมนูตำแหน่งตามกลุ่มและสังฆมณฑล แล้วเลือก position (ไม่มีในเมนู = "อื่นๆ") */
+function showPositions(position = defaultPosition()) {
+  const groups = POSITION_GROUPS.filter(g => g.for === $('p-category').value && (!g.romeOnly || isRome(currentPlace())));
+  $('p-position').innerHTML = groups.map(g => `<optgroup label="${esc(t(g.title))}">${g.positions
+    .map(p => `<option value="${esc(p)}">${esc(t(p))}</option>`).join('')}</optgroup>`).join('')
+    + `<option value="${OTHER}">${esc(t('Other (type it)'))}</option>`;
+  const listed = groups.some(g => g.positions.includes(position));
+  $('p-position').value = listed ? position : OTHER;
+  $('p-other').value = listed ? '' : t(position);
+  $('other-field').hidden = listed;
+}
 
 function showPlace() {
   const label = t(parishLabel(currentPlace()));
   $('parish-label').textContent = $('parish-head').textContent = label;
   $('bulk-format').textContent = t('username, position, {parish}, name', { parish: label.toLowerCase() });
-  $('p-position').value = defaultPosition();
-}
-
-/** คืนแถวที่พร้อมบันทึก หรือ throw พร้อมเหตุผล */
-function toPerson(category, username, position, parish, displayName) {
-  if (!USERNAME_RE.test(username)) throw new Error(t('"{name}" is not a Roblox username (3–20 letters, numbers or underscore)', { name: username }));
-  if (!position) throw new Error(t('the position is missing'));
-  if (position.length > 100 || (parish || '').length > 200 || (displayName || '').length > 100) throw new Error(t('the text is too long'));
-  return { diocese_id: currentDiocese(), category, roblox_username: username, position: canonicalPosition(position),
-           parish: parish || null, display_name: displayName || null };
+  showPositions();
+  $('link-import').href = 'import.html?id=' + currentDiocese();
 }
 
 function visiblePeople() {
@@ -58,8 +63,8 @@ function setEditing(p) {
   editingId = p ? p.id : null;
   $('p-category').value = p ? p.category : $('p-category').value;
   $('p-username').value = p ? p.roblox_username : '';
-  if (p) $('p-position').value = t(p.position);
-  else if (wasEditing) $('p-position').value = defaultPosition();   // ไม่ให้ตำแหน่งของคนก่อนค้างไปถึงคนถัดไป
+  if (p) showPositions(p.position);
+  else if (wasEditing) showPositions();   // ไม่ให้ตำแหน่งของคนก่อนค้างไปถึงคนถัดไป
   $('p-display').value = p ? p.display_name || '' : '';
   $('p-parish').value = p ? p.parish || '' : '';
   $('form-title').textContent = t(p ? 'Edit person' : 'Add a person');
@@ -82,7 +87,7 @@ async function submitting(e, msgId, fn) {
 
 const savePerson = e => submitting(e, 'form-msg', async () => {
   const v = id => $(id).value.trim();
-  const row = toPerson(v('p-category'), v('p-username'), v('p-position'), v('p-parish'), v('p-display'));
+  const row = toPerson(currentPlace(), v('p-category'), v('p-username'), v(v('p-position') === OTHER ? 'p-other' : 'p-position'), v('p-parish'), v('p-display'));
   if (editingId) {
     const saved = await run(sb.from('people').update(row).eq('id', editingId).select('id'));
     if (!saved.length) throw new Error(t('This person is no longer on the list. Refresh the page.'));
@@ -99,7 +104,7 @@ const saveBulk = e => submitting(e, 'bulk-msg', async () => {
   const rows = new Map(), problems = [];
   const lines = parseLines($('b-text').value);
   for (const { line, cells: [username, position, parish, ...name] } of lines) {
-    try { rows.set(username.toLowerCase(), toPerson($('b-category').value, username, position, parish, name.join(', '))); }
+    try { rows.set(username.toLowerCase(), toPerson(currentPlace(), $('b-category').value, username, position, parish, name.join(', '))); }
     catch (err) { problems.push({ line, reason: err.message }); }
   }
   if (!lines.length) throw new Error(t('Paste at least one line.'));
@@ -127,19 +132,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     const me = await requireAuth();
     if (!me) return;
-    let list = await fetchDioceses();
-    if (me.role !== 'admin') {
-      const mine = new Set((await run(sb.from('diocese_managers').select('diocese_id').eq('user_id', me.id))).map(m => m.diocese_id));
-      list = list.filter(d => mine.has(d.id));
-    }
-    if (!list.length) return setNotice('page-msg', t(me.role === 'admin'
-      ? 'There are no dioceses yet. Add them in Administration first.'
-      : 'You are approved, but no diocese has been assigned to you yet. Ask an administrator.'), 'info');
+    places = await fetchMyPlaces(me);
+    if (!places.length) return setNotice('page-msg', noPlacesText(me), 'info');
 
-    places = list;
-    $('diocese').innerHTML = list.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
+    $('diocese').innerHTML = places.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
     const wanted = new URLSearchParams(window.location.search).get('id');
-    if (list.some(d => String(d.id) === wanted)) $('diocese').value = wanted;
+    if (places.some(d => String(d.id) === wanted)) $('diocese').value = wanted;
     $('diocese').disabled = false;
 
     $('diocese').addEventListener('change', async () => {
@@ -151,7 +149,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       try { await loadPeople(); setNotice('page-msg', ''); }
       catch (e) { console.error(e); setNotice('page-msg', errorText(e)); }
     });
-    $('p-category').addEventListener('change', () => { $('p-position').value = defaultPosition(); });
+    $('p-category').addEventListener('change', () => showPositions());
+    $('p-position').addEventListener('change', () => {
+      $('other-field').hidden = $('p-position').value !== OTHER;
+      if (!$('other-field').hidden) $('p-other').focus();
+    });
     $('q').addEventListener('input', render);
     $('person-form').addEventListener('submit', savePerson);
     $('bulk-form').addEventListener('submit', saveBulk);
@@ -170,7 +172,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       } catch (err) { console.error(err); setNotice('page-msg', errorText(err)); }
     });
 
-    $('positions').innerHTML = POSITIONS.map(p => `<option>${esc(t(p))}</option>`).join('');
     showPlace();
     await loadPeople();
     $('editor').hidden = false;

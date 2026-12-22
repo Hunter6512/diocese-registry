@@ -49,8 +49,9 @@
           <div class="field"><label for="p-username">Roblox username</label>
             <input class="input" id="p-username" required maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label for="p-position">Position</label>
-            <input class="input" id="p-position" required maxlength="100" list="positions">
-            <datalist id="positions"></datalist></div>
+            <select class="input" id="p-position"></select></div>
+          <div class="field" id="other-field" hidden><label for="p-other">Other position</label>
+            <input class="input" id="p-other" maxlength="100" autocomplete="off"></div>
           <div class="field"><label for="p-display">Name <span class="muted">(optional)</span></label>
             <input class="input" id="p-display" maxlength="100" autocomplete="off"></div>
           <div class="field"><label for="p-parish"><span id="parish-label">Parish</span> <span class="muted">(optional)</span></label>
@@ -77,6 +78,7 @@
     <section>
       <div class="filters">
         <div class="field"><label for="q">Search this list</label><input class="input" type="search" id="q"></div>
+        <a class="btn btn--ghost" id="link-import" href="import.html">Import from Excel</a>
         <button class="btn btn--ghost" type="button" id="btn-csv">Download CSV</button>
       </div>
       <p class="muted list-note" id="count"></p>

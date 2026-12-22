@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import from Excel · Diocesan Registry</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&family=Alegreya:wght@400;500&family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M7 27V17a9 9 0 0 1 18 0v10" stroke-width="2.2"/><path d="M16 4v5M13.5 6h5" stroke-width="1.8"/><path d="M5 27h22" stroke-width="2.2"/></g></svg>
+      <span class="brand__name">Diocesan Registry</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Main">
+      <a href="index.html">Dioceses</a>
+      <a href="manage.html" aria-current="page">Edit lists</a>
+      <a href="admin.html" data-admin-only hidden>Administration</a>
+    </nav>
+    <span class="topbar__user" id="me-name"></span>
+    <button class="btn btn--on-dark" type="button" id="btn-logout">Log out</button>
+  </div>
+</header>
+
+<main class="page wrap">
+  <div class="page-head">
+    <div>
+      <h1>Import from Excel</h1>
+      <p>Add people from an .xlsx or .csv file. You can check every row before anything is saved.</p>
+    </div>
+    <a class="btn btn--ghost" href="manage.html">Back to the lists</a>
+  </div>
+  <div id="page-msg" class="notice" role="status"></div>
+
+  <div id="importer" hidden>
+    <section class="panel">
+      <div class="import-grid">
+        <div class="field"><label for="i-file">File</label>
+          <input class="input" type="file" id="i-file" accept=".xlsx,.csv"></div>
+        <div class="field"><label for="i-diocese">Diocese, if the file does not say</label>
+          <select class="input" id="i-diocese"></select></div>
+        <div class="field"><label for="i-category">Group, if the file does not say</label>
+          <select class="input" id="i-category"><option value="clergy">Clergy</option><option value="laity">Member</option></select></div>
+      </div>
+      <p class="muted">The first row must be headings. “Roblox username” and “Position” are required; group, diocese, name and parish are optional. Columns can be in any order.</p>
+      <button class="btn btn--link" type="button" id="btn-template">Download an empty template</button>
+      <div id="import-msg" class="notice" role="status"></div>
+    </section>
+
+    <section id="preview" hidden>
+      <div class="page-head preview-head">
+        <div><h2>Check before importing</h2><p id="summary"></p></div>
+        <button class="btn btn--primary" type="button" id="btn-import"></button>
+      </div>
+      <div class="table-wrap">
+        <table class="records">
+          <thead><tr><th>Row</th><th>Result</th><th>Roblox username</th><th>Position</th><th>Group</th><th>Diocese</th><th>Name</th><th>Parish</th></tr></thead>
+          <tbody id="preview-tbody"></tbody>
+        </table>
+      </div>
+      <p class="muted list-note" id="preview-note"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="brand__name">Diocesan Registry</span>
+    <span>A Roblox community portal, not affiliated with the Holy See.</span>
+  </div>
+</footer>
+
+<script src="js/i18n.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vendor/xlsx.mini.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages/import.js"></script>
+</body>
+</html>
