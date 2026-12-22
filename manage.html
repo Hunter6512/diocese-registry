@@ -22,9 +22,10 @@
     <nav class="topbar__nav" aria-label="Main">
       <a href="index.html">Dioceses</a>
       <a href="manage.html" aria-current="page">Edit lists</a>
+      <a href="history.html">History</a>
       <a href="admin.html" data-admin-only hidden>Administration</a>
     </nav>
-    <span class="topbar__user" id="me-name"></span>
+    <a class="topbar__user" id="me-name" href="account.html"></a>
     <button class="btn btn--on-dark" type="button" id="btn-logout">Log out</button>
   </div>
 </header>
@@ -60,6 +61,19 @@
           <button class="btn btn--ghost btn--block" id="btn-cancel" type="button" hidden>Cancel editing</button>
           <div id="form-msg" class="notice" role="status"></div>
         </form>
+      </section>
+      <section class="panel">
+        <div class="panel__head"><h2>Crest</h2></div>
+        <div class="crest-edit">
+          <span id="crest"></span>
+          <div class="crest-edit__actions">
+            <label class="btn btn--ghost btn--sm" for="crest-file">Choose an image</label>
+            <button class="btn btn--danger btn--sm" type="button" id="btn-crest-remove" hidden>Remove crest</button>
+          </div>
+        </div>
+        <input class="visually-hidden" type="file" id="crest-file" accept="image/png,image/jpeg,image/webp">
+        <p class="field__hint">PNG, JPG or WebP. Everyone can see it. Use only images your community may use.</p>
+        <div id="crest-msg" class="notice" role="status"></div>
       </section>
       <details class="panel bulk">
         <summary>Add many people at once</summary>

@@ -9,7 +9,8 @@
 .topbar__nav a { padding: 8px 12px; color: rgba(255,255,255,.75); text-decoration: none; font-weight: 500; white-space: nowrap; }
 .topbar__nav a:hover { color: #fff; }
 .topbar__nav a[aria-current="page"] { color: #fff; box-shadow: inset 0 -2px 0 var(--lamp); }
-.topbar__user { font-weight: 700; }
+.topbar__user { font-weight: 700; color: #fff; }
+.topbar__user:hover { color: #fff; }
 .topbar .btn--on-dark { min-height: 34px; padding: 0 14px; font-size: var(--t-sm); }
 
 .page { padding-block: 40px 64px; min-height: 70vh; }
@@ -29,7 +30,7 @@
 .continent h2 { font-size: var(--t-xl); margin-bottom: 10px; }
 .dioceses { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
 .dioceses a {
-  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 130px 140px; gap: 4px 16px; align-items: baseline;
+  display: grid; grid-template-columns: 40px minmax(0, 2fr) minmax(0, 1fr) 130px 140px; gap: 4px 16px; align-items: center;
   padding: 14px 8px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none;
 }
 .dioceses a:hover { background: var(--vespers-tint); }
@@ -45,6 +46,25 @@
 .bulk p { margin-bottom: 16px; font-size: var(--t-sm); }
 .btn--block + .btn--block { margin-top: 8px; }
 .records .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ─── Crests ─── */
+.crest { display: block; width: 40px; height: 40px; object-fit: contain; }
+.crest--none {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M10 8h20v13c0 6-4 9-10 12-6-3-10-6-10-12z' fill='none' stroke='%23CFCBDC' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.with-crest { display: flex; align-items: center; gap: 20px; }
+.with-crest .crest { width: 96px; height: 96px; }
+.crest-edit { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+.crest-edit .crest { width: 88px; height: 88px; }
+.crest-edit__actions { display: grid; gap: 8px; justify-items: start; }
+.crest-edit label { cursor: pointer; }
+
+/* ─── History, account, temporary password ─── */
+.detail { margin-top: 2px; font-size: var(--t-xs); color: var(--ink-2); overflow-wrap: anywhere; }
+.account { max-width: 460px; }
+.temp { margin-bottom: 20px; }
+.temp__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block: 8px; }
+.temp code { font-size: var(--t-lg); user-select: all; }
 
 /* ─── Import ─── */
 .import-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; align-items: end; }
@@ -65,10 +85,11 @@
 @media (max-width: 720px) {
   .topbar .wrap { flex-wrap: wrap; gap: 8px 16px; padding-block: 10px; }
   .topbar .brand { margin-right: auto; }
-  .topbar__nav { order: 3; flex: 1 1 55%; margin: 0 0 0 -12px; }
+  .topbar__nav { order: 3; flex: 1 1 55%; flex-wrap: wrap; margin: 0 0 0 -12px; }
   .topbar .btn--on-dark { order: 4; }
-  .dioceses a { grid-template-columns: 1fr 1fr; }
-  .dioceses strong, .dioceses .country { grid-column: 1 / -1; }
+  .dioceses a { grid-template-columns: 40px 1fr 1fr; }
+  .dioceses .crest { grid-row: 1 / 4; }
+  .dioceses strong, .dioceses .country { grid-column: 2 / -1; }
 }
 
 @page { size: A4; margin: 16mm; }

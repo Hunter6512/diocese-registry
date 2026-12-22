@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>History · Diocesan Registry</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&family=Alegreya:wght@400;500&family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M7 27V17a9 9 0 0 1 18 0v10" stroke-width="2.2"/><path d="M16 4v5M13.5 6h5" stroke-width="1.8"/><path d="M5 27h22" stroke-width="2.2"/></g></svg>
+      <span class="brand__name">Diocesan Registry</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Main">
+      <a href="index.html">Dioceses</a>
+      <a href="manage.html">Edit lists</a>
+      <a href="history.html" aria-current="page">History</a>
+      <a href="admin.html" data-admin-only hidden>Administration</a>
+    </nav>
+    <a class="topbar__user" id="me-name" href="account.html"></a>
+    <button class="btn btn--on-dark" type="button" id="btn-logout">Log out</button>
+  </div>
+</header>
+
+<main class="page wrap">
+  <div class="page-head">
+    <div>
+      <h1>History</h1>
+      <p>Who changed what, newest first. No one can edit or delete these entries here.</p>
+    </div>
+    <div class="field picker"><label for="h-diocese">Diocese or seminary</label><select class="input" id="h-diocese"></select></div>
+  </div>
+  <div id="page-msg" class="notice" role="status"></div>
+  <div class="table-wrap">
+    <table class="records">
+      <thead><tr><th>When</th><th>Who</th><th>Diocese</th><th>Change</th></tr></thead>
+      <tbody id="history-tbody"></tbody>
+    </table>
+  </div>
+  <p class="list-note"><button class="btn btn--ghost" type="button" id="btn-more" hidden>Show older changes</button></p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="brand__name">Diocesan Registry</span>
+    <span>A Roblox community portal, not affiliated with the Holy See.</span>
+  </div>
+</footer>
+
+<script src="js/i18n.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages/history.js"></script>
+</body>
+</html>

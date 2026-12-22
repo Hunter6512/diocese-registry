@@ -22,9 +22,10 @@
     <nav class="topbar__nav" aria-label="Main">
       <a href="index.html">Dioceses</a>
       <a href="manage.html">Edit lists</a>
+      <a href="history.html">History</a>
       <a href="admin.html" aria-current="page" data-admin-only hidden>Administration</a>
     </nav>
-    <span class="topbar__user" id="me-name"></span>
+    <a class="topbar__user" id="me-name" href="account.html"></a>
     <button class="btn btn--on-dark" type="button" id="btn-logout">Log out</button>
   </div>
 </header>
@@ -37,6 +38,13 @@
     </div>
   </div>
   <div id="page-msg" class="notice" role="status"></div>
+  <div class="panel temp" id="temp" hidden>
+    <p id="temp-text"></p>
+    <div class="temp__row"><code id="temp-password"></code>
+      <button class="btn btn--ghost btn--sm" type="button" id="btn-copy">Copy</button>
+      <button class="btn btn--ghost btn--sm" type="button" id="btn-hide">Hide</button></div>
+    <p class="muted">It is shown only once. Send it privately; they must choose a new password when they log in.</p>
+  </div>
   <div class="tabs" role="tablist" aria-label="Administration">
     <button type="button" role="tab" id="tab-dioceses" aria-controls="dioceses" aria-selected="true">Dioceses</button>
     <button type="button" role="tab" id="tab-managers" aria-controls="managers" aria-selected="false">Managers<span class="count" id="pending-count" hidden></span></button>

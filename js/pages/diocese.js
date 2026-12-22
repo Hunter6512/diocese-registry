@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       sb.from('people').select('*').eq('diocese_id', id).eq('category', 'clergy').order('id'))).sort(byRank);
     document.title = `${d.name} · Diocesan Registry`;
     $('d-name').textContent = d.name;
+    if (d.crest_url) $('d-crest').innerHTML = crestHtml(d, t('Crest')).replace(' loading="lazy"', '');
     $('parish-head').textContent = t(parishLabel(d));
     $('d-place').textContent = `${countryName(d.country)}, ${t(d.continent)}`;
     $('d-laity').textContent = t('Clergy: {c} · Members: {m}', { c: d.clergy_count, m: d.laity_count })

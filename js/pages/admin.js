@@ -45,7 +45,8 @@ function renderManagers() {
       : p.status === 'approved' ? `<button class="btn btn--ghost btn--sm" type="button" data-action="promote" data-user="${p.id}">${esc(t('Make administrator'))}</button>` : '';
     return `<tr><td><strong>${esc(p.username)}</strong></td><td>${esc(p.discord || '—')}</td><td>${esc(p.requested_diocese || '—')}</td>
       <td><span class="status status--${cls}">${esc(t(label))}</span></td><td>${looksAfter}</td>
-      <td><div class="actions">${button('approved', 'Approve', 'btn--approve')}${button('rejected', p.status === 'approved' ? 'Remove access' : 'Decline', 'btn--danger')}${adminButton}</div></td></tr>`;
+      <td><div class="actions">${button('approved', 'Approve', 'btn--approve')}${button('rejected', p.status === 'approved' ? 'Remove access' : 'Decline', 'btn--danger')}${adminButton}${p.role !== 'admin' && p.status === 'approved'
+        ? `<button class="btn btn--ghost btn--sm" type="button" data-action="reset" data-user="${p.id}">${esc(t('Reset password'))}</button>` : ''}</div></td></tr>`;
   }).join('');
 }
 
@@ -125,6 +126,24 @@ const saveBulk = e => submitting(e, 'bulk-msg', async () => {
   return bulkResult(added, lines.length);
 });
 
+function showTemporaryPassword(user, password) {
+  $('temp').hidden = !password;
+  $('temp-text').textContent = password ? t('Temporary password for {user}:', { user }) : '';
+  $('temp-password').textContent = password || '';
+}
+
+async function resetPassword(p) {
+  showTemporaryPassword();
+  setNotice('page-msg', '');
+  try {
+    showTemporaryPassword(p.username, await run(sb.rpc('reset_password', { p_user: p.id })));
+    $('temp').scrollIntoView({ block: 'center' });
+  } catch (e) {
+    console.error(e);
+    setNotice('page-msg', errorText(e));
+  }
+}
+
 function onAction(e) {
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
@@ -141,6 +160,10 @@ function onAction(e) {
   if (action === 'unassign') {
     return act('page-msg', () => run(sb.from('diocese_managers').delete().eq('user_id', user).eq('diocese_id', d.id)).then(() => ''),
       t('{user} no longer looks after {diocese}.', { user: p.username, diocese: d.name }));
+  }
+  if (action === 'reset') {
+    if (!confirm(t('Reset the password of {user}? Their current password will stop working and they will be logged out.', { user: p.username }))) return;
+    return resetPassword(p);
   }
   if (action === 'promote') {
     if (!confirm(t('Make {user} an administrator? They will be able to change every diocese, every list and other administrators.', { user: p.username }))) return;
@@ -167,6 +190,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         $(x.getAttribute('aria-controls')).hidden = x !== b;
       });
     }));
+    $('btn-hide').addEventListener('click', () => showTemporaryPassword());
+    $('btn-copy').addEventListener('click', () => navigator.clipboard.writeText($('temp-password').textContent)
+      .then(() => setNotice('page-msg', t('Copied.'), 'success'), e => { console.error(e); setNotice('page-msg', t('It could not be copied. Select the password and copy it yourself.')); }));
     $('q').addEventListener('input', renderDioceses);
     $('diocese-form').addEventListener('submit', saveDiocese);
     $('bulk-form').addEventListener('submit', saveBulk);

@@ -12,7 +12,7 @@ function render() {
     const rows = shown.filter(belongs);
     if (!rows.length) return '';
     return `<section class="continent"><h2>${esc(t(title))}</h2><ul class="dioceses">${rows.map(d => `
-      <li><a href="diocese.html?id=${d.id}"><strong>${esc(d.name)}</strong><span class="country">${esc(countryName(d.country))}</span>
+      <li><a href="diocese.html?id=${d.id}">${crestHtml(d)}<strong>${esc(d.name)}</strong><span class="country">${esc(countryName(d.country))}</span>
         <span>${esc(t('Clergy'))}: ${d.clergy_count}</span><span>${esc(t('Members'))}: ${d.laity_count}</span></a></li>`).join('')}</ul></section>`;
   }).join('') || `<p class="muted">${esc(t(dioceses.length ? 'No diocese matches your search.' : 'No dioceses have been added yet.'))}</p>`;
 }

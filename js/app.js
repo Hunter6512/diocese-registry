@@ -28,8 +28,8 @@ function setNotice(el, text, type = 'error') {
 function errorText(e) {
   const code = e && e.code;
   if (code === 'NO_CONFIG') return e.message;
-  if (code === 'PGRST205' || code === 'PGRST202' || code === '42P01')
-    return t('The database is not set up yet. The site owner must run supabase/schema.sql in the Supabase SQL Editor.');
+  if (code === 'PGRST205' || code === 'PGRST202' || code === '42P01' || /bucket not found/i.test((e && e.message) || ''))
+    return t('The database is not up to date. The site owner must run supabase/schema.sql in the Supabase SQL Editor.');
   if (code === '42501') return t('You do not have permission to do this.');
   if (code === '23505') return t('That name is already on the list.');
   return (e && e.message) || t('The server could not be reached. Check your connection and try again.');
@@ -95,6 +95,11 @@ function bulkResult(added, total) {
     + (skipped ? ' ' + t('Skipped (already on the list or repeated): {n}.', { n: skipped }) : '');
 }
 
+/** รูปตรา; ไม่มีตรา = โล่เปล่า */
+function crestHtml(d, alt = '') {
+  return d.crest_url ? `<img class="crest" src="${esc(d.crest_url)}" alt="${esc(alt)}" loading="lazy">` : '<span class="crest crest--none" aria-hidden="true"></span>';
+}
+
 const byName = (a, b) => a.name.localeCompare(b.name);
 const fetchDioceses = async () => (await fetchAll(() => sb.from('dioceses_public').select('*').order('id'))).sort(byName);
 
@@ -145,12 +150,16 @@ async function getCurrentProfile() {
 const homeFor = profile => profile.role === 'admin' ? 'admin.html' : 'manage.html';
 
 /** ต้นหน้าที่ต้องล็อกอิน — เป็นแค่ UX; สิทธิ์จริงคุมด้วย RLS */
-async function requireAuth({ admin = false } = {}) {
+async function requireAuth({ admin = false, allowTemporaryPassword = false } = {}) {
   requireConfig();
   const profile = await getCurrentProfile();
   if (!profile || profile.status !== 'approved') {
     await sb.auth.signOut();
     window.location.href = 'login.html';
+    return null;
+  }
+  if (profile.must_change_password && !allowTemporaryPassword) {
+    window.location.href = 'account.html';
     return null;
   }
   if (admin && profile.role !== 'admin') {

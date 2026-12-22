@@ -29,6 +29,7 @@ function showPlace() {
   $('parish-label').textContent = $('parish-head').textContent = label;
   $('bulk-format').textContent = t('username, position, {parish}, name', { parish: label.toLowerCase() });
   showPositions();
+  showCrest();
   $('link-import').href = 'import.html?id=' + currentDiocese();
 }
 
@@ -72,6 +73,58 @@ function setEditing(p) {
   $('btn-cancel').hidden = !p;
   setNotice('form-msg', '');
   if (p) $('p-username').focus();
+}
+
+/* ─── ตราประจำสังฆมณฑล ─── */
+function showCrest() {
+  $('crest').innerHTML = crestHtml(currentPlace(), t('Crest'));
+  $('btn-crest-remove').hidden = !currentPlace().crest_url;
+  setNotice('crest-msg', '');
+}
+
+/** ย่อให้ด้านยาวไม่เกิน 512px — โหลดเร็ว และลบข้อมูลแฝงในไฟล์ (เช่น พิกัด GPS) ไปด้วย */
+async function shrinkImage(file) {
+  let bitmap;
+  try { bitmap = await createImageBitmap(file); }
+  catch (e) { console.error(e); throw new Error(t('That file is not an image this browser can open.')); }
+  const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width  = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.9));   // browser ที่ทำ webp ไม่ได้จะให้ png
+}
+
+/** file = null คือเอาตราออก */
+async function saveCrest(file) {
+  const place = currentPlace();
+  const controls = [$('crest-file'), $('btn-crest-remove'), $('diocese')];
+  controls.forEach(el => { el.disabled = true; });
+  setNotice('crest-msg', '');
+  try {
+    const bucket = sb.storage.from('crests');
+    let url = null;
+    if (file) {
+      if (file.size > 10 * 1024 * 1024) throw new Error(t('That image is larger than 10 MB. Choose a smaller one.'));
+      const blob = await shrinkImage(file);
+      const path = `${place.id}/${Date.now()}.${blob.type === 'image/webp' ? 'webp' : 'png'}`;
+      await run(bucket.upload(path, blob, { contentType: blob.type }));
+      url = bucket.getPublicUrl(path).data.publicUrl;
+    }
+    await run(sb.rpc('set_crest', { p_diocese: place.id, p_url: url }));
+    const old = place.crest_url;
+    place.crest_url = url;
+    showCrest();
+    setNotice('crest-msg', t(url ? 'The crest was saved.' : 'The crest was removed.'), 'success');
+    // ลบไฟล์เก่า — ไม่สำเร็จก็ไม่กระทบผู้ใช้
+    if (old) bucket.remove([`${place.id}/${old.split('/').pop()}`]).then(({ error }) => { if (error) console.error(error); });
+  } catch (e) {
+    console.error(e);
+    setNotice('crest-msg', errorText(e));
+  } finally {
+    $('crest-file').value = '';
+    controls.forEach(el => { el.disabled = false; });
+  }
 }
 
 /** ล็อกปุ่มระหว่างส่ง (กันกดซ้ำ/สลับสังฆมณฑลกลางทาง) และแสดง error ใน msgId */
@@ -158,6 +211,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('person-form').addEventListener('submit', savePerson);
     $('bulk-form').addEventListener('submit', saveBulk);
     $('btn-cancel').addEventListener('click', () => setEditing(null));
+    $('crest-file').addEventListener('change', e => { if (e.target.files[0]) saveCrest(e.target.files[0]); });
+    $('btn-crest-remove').addEventListener('click', () => { if (confirm(t('Remove the crest of {name}?', { name: currentPlace().name }))) saveCrest(null); });
     $('btn-csv').addEventListener('click', downloadCsv);
     $('people-tbody').addEventListener('click', async e => {
       const btn = e.target.closest('[data-action]');
